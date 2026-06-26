@@ -1,0 +1,111 @@
+algorithm:
+  _name: image_jacobian
+  checkpoint:
+    reset_optimizer: false
+    strict: true
+  compile: true
+  debug: ${debug}
+  image_size: ${dataset.camera.image_size}
+  logging:
+    deterministic: 0
+    grad_norm_freq: 100
+    loss_freq: 100
+    max_num_videos: 8
+  lr: ${experiment.training.lr}
+  model:
+    backbone_preset: small
+    command_dim: 2
+    image_size: ${dataset.resolution}
+    name: dpt
+    neck_preset: M
+    spatial_dim: 2
+  name: image_jacobian
+  optimizer:
+    name: adamw
+    optimizer_beta:
+    - 0.9
+    - 0.99
+    weight_decay: 1.0e-05
+  robot_name: ${dataset.robot_name}
+  supervision: flow+tracks
+dataset:
+  _name: action_pusht_noise_srg1
+  camera:
+    image_size:
+    - ${dataset.resolution}
+    - ${dataset.resolution}
+    views:
+    - '00'
+  dataset_type: noise
+  du_scale: 10
+  load_motion_tracks: true
+  name: pusht
+  oflow_scale: 1
+  overfit_idx: null
+  pusht_zarr_root: /path/to/data/pusht_noise
+  resolution: 252
+  robot_name: pusher
+  root: /path/to/data/pusht_noise_lester
+  sampling:
+    linearize_time_length: 1
+    num_frames: 4
+debug: false
+experiment:
+  _name: jacobian_learning
+  debug: ${debug}
+  ema:
+    decay: 0.9999
+    enable: false
+    validate_original_weights: false
+  find_unused_parameters: true
+  num_nodes: 1
+  reload_dataloaders_every_n_epochs: 1
+  tasks:
+  - training
+  test:
+    batch_size: 8
+    compile: false
+    data:
+      num_workers: 1
+      shuffle: false
+    inference_mode: true
+    limit_batch: 1
+    precision: 16-mixed
+  training:
+    batch_size: 32
+    checkpointing:
+      enable_version_counter: false
+      every_n_epochs: null
+      every_n_train_steps: 1000
+      train_time_interval: null
+    compile: false
+    data:
+      num_workers: 32
+      shuffle: true
+    lr: 0.0005
+    max_epochs: 32
+    max_steps: -1
+    max_time: null
+    optim:
+      accumulate_grad_batches: 1
+      gradient_clip_val: 1
+    precision: 16-mixed
+  validation:
+    batch_size: 5
+    compile: false
+    data:
+      num_workers: 1
+      shuffle: true
+    inference_mode: true
+    limit_batch: 10
+    num_sanity_val_steps: 1
+    precision: 16-mixed
+    val_every_n_epoch: null
+    val_every_n_step: 1000
+load: null
+name: jacobian/pusht_noise/dpt_M_252/flow+track/linearize_1
+resume: null
+wandb:
+  entity: lester0866
+  mode: online
+  project: jacobian

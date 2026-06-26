@@ -4,8 +4,14 @@ from torch import Tensor
 from torchmetrics import Metric
 from torchmetrics.image.lpip import (
     LearnedPerceptualImagePatchSimilarity as _LearnedPerceptualImagePatchSimilarity,
-    _valid_img,
 )
+
+try:
+    # torchmetrics <= ~1.7 kept the helper alongside the metric class
+    from torchmetrics.image.lpip import _valid_img
+except ImportError:
+    # torchmetrics >= ~1.8 moved it into the functional module
+    from torchmetrics.functional.image.lpips import _valid_img
 from torchmetrics.utilities.imports import _LPIPS_AVAILABLE
 from .shared_registry import SharedVideoMetricModelRegistry
 from .types import VideoMetricModelType

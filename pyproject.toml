@@ -36,6 +36,7 @@ dependencies = [
     "torchmetrics",   # metrics (utils + idm)
     "wandb-osh",      # offline wandb sync hook (utils + video_model)
     "plotly",         # diagnostic plotting (utils)
+    "colorama",       # colored console output (utils print/logging helpers)
     "easydict",       # attr-dict configs (idm + video_model)
 ]
 
@@ -74,6 +75,8 @@ idm = [
     "matplotlib",
     "wandb",
     "openai-clip",            # CLIP image encoder (idm backbones; import name `clip`)
+    "setuptools<81",          # openai-clip imports pkg_resources, removed in setuptools 81+
+    "torch-fidelity",         # exposes torchmetrics FrechetInceptionDistance (DFoT video metrics)
     "lightning-utilities",    # lightning helpers (idm)
     "rotary-embedding-torch", # rotary positional embeddings (idm)
     # VGGT visual backbone for the Jacobian IDM (both MimicGen + PushT). Public repo,
@@ -85,9 +88,9 @@ idm = [
 eval = [
     "gymnasium==0.29.1",
     "gym-pusht==0.1.5",
-    "robomimic==0.5.0",
+    "robomimic @ git+https://github.com/ARISE-Initiative/robomimic.git@v0.5.0",
     "robosuite==1.4.1",
-    "mimicgen==1.0.0",
+    "mimicgen @ git+https://github.com/NVlabs/mimicgen.git@v1.0.0",
     "mujoco==3.5.0",
     "imageio",
 ]

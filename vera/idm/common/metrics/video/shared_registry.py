@@ -2,7 +2,17 @@ from typing import Dict, List
 
 from torch import Tensor, nn
 from torchmetrics.image.fid import NoTrainInceptionV3
-from torchmetrics.image.lpip import NoTrainLpips
+
+try:
+    # torchmetrics <= ~1.7 exposed the class publicly here (accepts verbose=)
+    from torchmetrics.image.lpip import NoTrainLpips
+
+    _LPIPS_SUPPORTS_VERBOSE = True
+except ImportError:
+    # torchmetrics >= ~1.8 renamed/moved it to a private symbol (no verbose=)
+    from torchmetrics.functional.image.lpips import _NoTrainLpips as NoTrainLpips
+
+    _LPIPS_SUPPORTS_VERBOSE = False
 
 from vera.utils.print_utils import suppress_warnings
 from vera.utils.torch_utils import freeze_model
@@ -61,7 +71,8 @@ class SharedVideoMetricModelRegistry(nn.ModuleDict):
         match model_type:
             case VideoMetricModelType.LPIPS:
                 with suppress_warnings():
-                    self[model_type] = NoTrainLpips(net="vgg", verbose=False)
+                    lpips_kwargs = {"verbose": False} if _LPIPS_SUPPORTS_VERBOSE else {}
+                    self[model_type] = NoTrainLpips(net="vgg", **lpips_kwargs)
             case VideoMetricModelType.INCEPTION_V3:
                 self[model_type] = NoTrainInceptionV3(
                     name="inception-v3-compat", features_list=["2048"]

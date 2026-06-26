@@ -1,0 +1,10 @@
+{
+  "release_group": "pusht",
+  "artifact": "DFoT video planner \u2014 PushT",
+  "file": "model.ckpt",
+  "wandb_run": "lester0866/jacobian/dvxixf6d",
+  "arch": "DFoT motion policy \u2014 U-Net3D flow predictor (~2.4M params); NOT WAN",
+  "config_sidecar": "run_config.yaml",
+  "reproduces": "PushT ~92.5% (paper) paired with pusht-idm; rollouts at 0.96-0.98 IoU",
+  "license": "see run_config"
+}

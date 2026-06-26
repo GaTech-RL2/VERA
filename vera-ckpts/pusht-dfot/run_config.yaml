@@ -1,0 +1,229 @@
+algorithm:
+  _name: dfot_motion_policy_joint
+  backbone:
+    attn_dim_head: 32
+    attn_heads: 4
+    attn_resolutions:
+    - 8
+    - 16
+    - 32
+    dim_mults:
+    - 1
+    - 2
+    - 4
+    dropout: 0
+    init_kernel_size: 7
+    name: u_net3d
+    network_size: 32
+    num_res_blocks: 2
+    resnet_block_groups: 4
+    use_init_temporal_attn: true
+    use_linear_attn: true
+  checkpoint:
+    reset_optimizer: false
+    strict: true
+  chunk_size: -1
+  compile: false
+  context_frames: ${dataset.context_length}
+  context_pixel_motion_dropout: 0.5
+  data_mean: ${dataset.data_mean}
+  data_std: ${dataset.data_std}
+  debug: ${debug}
+  diffusion:
+    beta_schedule: cosine
+    clip_noise: 20
+    context_channel_noise:
+      enabled: true
+      zero_noise_channel_range:
+      - 3
+      - 5
+    ddim_sampling_eta: 0
+    is_continuous: false
+    loss_weighting:
+      cum_snr_decay: 0.9
+      snr_clip: 5
+      strategy: fused_min_snr
+    objective: pred_v
+    reconstruction_guidance: 0
+    sampling_timesteps: 50
+    schedule_fn_kwargs:
+      shift: 1
+    timesteps: 1000
+    use_causal_mask: false
+  external_cond_dim: 0
+  external_cond_processing: null
+  external_cond_stack: false
+  fixed_context:
+    dropout: 0
+    enabled: false
+    indices: null
+  flow_loss_weight: 1
+  frame_skip: ${dataset.frame_skip}
+  latent: ${dataset.latent}
+  logging:
+    deterministic: 0
+    grad_norm_freq: 100
+    loss_freq: 100
+    max_num_videos: 8
+    metrics:
+    - fvd
+    metrics_batch_size: 16
+    n_metrics_frames: null
+    raw_dir: null
+    sanity_generation: false
+  lr: ${experiment.training.lr}
+  lr_scheduler:
+    name: constant_with_warmup
+    num_warmup_steps: 5000
+  max_frames: ${dataset.max_frames}
+  n_frames: ${dataset.n_frames}
+  name: dfot_motion_policy_joint
+  noise_level: random_independent
+  optimizer_beta:
+  - 0.9
+  - 0.99
+  replacement: noisy_scale
+  scheduling_matrix: full_sequence
+  supervision: flow
+  tasks:
+    interpolation:
+      enabled: false
+      history_guidance:
+        name: conditional
+      max_batch_size: null
+    prediction:
+      enabled: true
+      history_guidance:
+        name: conditional
+      keyframe_density: null
+      sliding_context_len: null
+  track_loss_weight: 1
+  uniform_future:
+    enabled: false
+  vae:
+    batch_size: 2
+    pretrained_path: null
+    use_fp16: true
+  variable_context:
+    dropout: 0
+    enabled: false
+    prob: 0
+  weight_decay: 0.001
+  x_shape: ${dataset.observation_shape}
+dataset:
+  _name: motion_policy_pusht_srg1
+  camera:
+    image_size:
+    - ${dataset.resolution}
+    - ${dataset.resolution}
+    views:
+    - '00'
+  context_length: 2
+  data_mean:
+  - - - 0
+  - - - 0
+  - - - 0
+  - - - 0
+  - - - 0
+  data_std:
+  - - - 1
+  - - - 1
+  - - - 1
+  - - - 1
+  - - - 1
+  dataset_type: standard
+  debug: ${debug}
+  external_cond_dim: 0
+  external_cond_processing: null
+  external_cond_stack: false
+  filter_min_len: null
+  frame_skip: 1
+  latent:
+    downsampling_factor:
+    - 1
+    - 8
+    enable: false
+    num_channels: 4
+    suffix: null
+    type: pre_sample
+  load_motion_tracks: false
+  max_frames: 5
+  n_frames: ${dataset.max_frames}
+  name: pusht
+  num_eval_videos: null
+  observation_shape:
+  - 5
+  - ${dataset.resolution}
+  - ${dataset.resolution}
+  oflow_scale: 0.1
+  overfit_idx: null
+  preload: false
+  pusht_zarr_root: /path/to/data/pusht_original
+  resolution: 128
+  robot_name: pusher
+  root: /path/to/data/pusht_lester
+  sampling:
+    linearize_time_length: 1
+    num_frames: ${dataset.max_frames}
+  save_dir: data/pusht_placeholder
+  subdataset_size: null
+debug: false
+experiment:
+  _name: motion_policy_learning
+  debug: ${debug}
+  ema:
+    decay: 0.9999
+    enable: true
+    validate_original_weights: false
+  find_unused_parameters: true
+  num_nodes: 1
+  reload_dataloaders_every_n_epochs: 1
+  tasks:
+  - training
+  test:
+    batch_size: 5
+    compile: false
+    data:
+      num_workers: 1
+      shuffle: true
+    inference_mode: true
+    limit_batch: 1
+    precision: 16-mixed
+  training:
+    batch_size: 4
+    checkpointing:
+      enable_version_counter: false
+      every_n_epochs: null
+      every_n_train_steps: 5000
+      train_time_interval: null
+    compile: false
+    data:
+      num_workers: 8
+      shuffle: true
+    lr: 0.0004
+    max_epochs: 32
+    max_steps: -1
+    max_time: null
+    optim:
+      accumulate_grad_batches: 1
+      gradient_clip_val: 1
+    precision: 16-mixed
+  validation:
+    batch_size: 5
+    compile: false
+    data:
+      num_workers: 1
+      shuffle: true
+    inference_mode: true
+    limit_batch: 10
+    num_sanity_val_steps: 1
+    precision: 16-mixed
+    val_every_n_epoch: null
+    val_every_n_step: 5000
+load: null
+name: motion_policy/pusht/u_net3d_L_128/flow/linearize_1
+resume: dvxixf6d
+wandb:
+  entity: lester0866
+  mode: online
+  project: jacobian

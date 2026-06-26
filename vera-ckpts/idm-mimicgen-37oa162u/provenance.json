@@ -1,0 +1,10 @@
+{
+  "release_group": "panda-sim (mimicgen)",
+  "artifact": "Jacobian IDM \u2014 MimicGen (PROVEN stack_d0 recipe)",
+  "file": "model.ckpt",
+  "wandb_run": "your-wandb-entity/jacobian-learning/37oa162u",
+  "arch": "image_jacobian (DPT/VGGT)",
+  "config_sidecar": "config.yaml (regenerated from wandb run.config)",
+  "note": "the IDM behind the reproduced 83-94% stack_d0; pairs with mimicgen-wan-1.3b. Distinct from idm-mimicgen/ (x21o0cwe, the OMNI-default).",
+  "license": "apache-2.0"
+}

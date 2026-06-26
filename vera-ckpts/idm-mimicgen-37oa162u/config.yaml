@@ -1,0 +1,156 @@
+algorithm:
+  _name: image_jacobian
+  checkpoint:
+    reset_optimizer: false
+    strict: true
+  compile: true
+  debug: ${debug}
+  image_size: ${dataset.camera.image_size}
+  logging:
+    deterministic: 0
+    grad_norm_freq: 100
+    loss_freq: 100
+    max_num_videos: 8
+  lr: ${experiment.training.lr}
+  model:
+    backbone_preset: small
+    command_dim: 7
+    image_size: ${dataset.resolution}
+    name: dpt
+    neck_preset: M
+    spatial_dim: 2
+  name: image_jacobian
+  optimizer:
+    name: adamw
+    optimizer_beta:
+    - 0.9
+    - 0.99
+    weight_decay: 1.0e-05
+  robot_name: ${dataset.robot_name}
+  supervision: flow
+dataset:
+  _name: mimicgen_engaging
+  camera:
+    image_size:
+    - ${dataset.resolution}
+    - ${dataset.resolution}
+    views:
+    - agentview_image
+    - robot0_eye_in_hand_image
+  context_length: 4
+  data_mean:
+  - - - 0
+  - - - 0
+  - - - 0
+  - - - 0
+  - - - 0
+  data_std:
+  - - - 1
+  - - - 1
+  - - - 1
+  - - - 1
+  - - - 1
+  debug: ${debug}
+  du_scale: 1
+  env_name: lift_se3
+  external_cond_dim: 0
+  external_cond_processing: null
+  external_cond_stack: false
+  eye_in_hand_mask_bottom_px: 80
+  flow_scale_factor: 1
+  frame_skip: 1
+  latent:
+    downsampling_factor:
+    - 1
+    - 8
+    enable: false
+    num_channels: 4
+    suffix: null
+    type: pre_sample
+  load_motion_tracks: false
+  max_frames: 8
+  n_frames: ${dataset.max_frames}
+  name: robomimic
+  observation_shape:
+  - 5
+  - ${dataset.resolution}
+  - ${dataset.resolution}
+  oflow_scale: 0.1
+  overfit_idx: null
+  resolution: 128
+  robot_name: eef_gripper
+  root:
+  - /path/to/mimicgen_datasets_rendered/core/coffee_d0
+  - /path/to/mimicgen_datasets_rendered/core/coffee_d1
+  - /path/to/mimicgen_datasets_rendered/core/stack_d0
+  - /path/to/mimicgen_datasets_rendered/core/stack_d1
+  - /path/to/mimicgen_datasets_rendered/core/square_d0
+  - /path/to/mimicgen_datasets_rendered/core/square_d1
+  - /path/to/mimicgen_datasets_rendered/core/stack_three_d0
+  - /path/to/mimicgen_datasets_rendered/core/stack_three_d1
+  sampling:
+    linearize_time_length: 1
+    num_frames: 6
+  save_dir: data/mimicgen_placeholder
+debug: false
+experiment:
+  _name: jacobian_learning
+  debug: ${debug}
+  ema:
+    decay: 0.9999
+    enable: false
+    validate_original_weights: false
+  find_unused_parameters: true
+  num_nodes: 1
+  reload_dataloaders_every_n_epochs: 1
+  tasks:
+  - training
+  test:
+    batch_size: 8
+    compile: false
+    data:
+      num_workers: 1
+      shuffle: false
+    inference_mode: true
+    limit_batch: 1
+    precision: 16-mixed
+  training:
+    batch_size: 4
+    checkpointing:
+      enable_version_counter: false
+      every_n_epochs: null
+      every_n_train_steps: 1000
+      train_time_interval: null
+    compile: false
+    data:
+      num_workers: 8
+      shuffle: true
+    lr: 0.0005
+    max_epochs: 32
+    max_steps: -1
+    max_time: null
+    optim:
+      accumulate_grad_batches: 1
+      gradient_clip_val: 1
+    override_optim_state: false
+    override_strict_load: false
+    precision: 16-mixed
+  validation:
+    batch_size: 5
+    compile: false
+    data:
+      num_workers: 1
+      shuffle: true
+    inference_mode: true
+    limit_batch: 10
+    num_sanity_val_steps: 1
+    precision: 16-mixed
+    val_every_n_epoch: null
+    val_every_n_step: 1000
+load: null
+name: jacobian/mimicgen/dpt_M_128/flow/linearize_1
+resume: null
+wandb:
+  entity: your-wandb-entity
+  mode: online
+  project: jacobian-learning
