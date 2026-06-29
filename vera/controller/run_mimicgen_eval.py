@@ -38,10 +38,15 @@ class RemotePolicy(BasePolicy):
     device = None
 
     def __init__(self, client, *, view_keys: List[str], view_widths: List[int], context_frames: int,
-                 prompt: Optional[str] = None, verbose: bool = True):
+                 prompt: Optional[str] = None, verbose: bool = True, exec_horizon: Optional[int] = None):
         self._client = client
         self._view_keys = list(view_keys)
         self._view_widths = list(view_widths)
+        # exec_horizon: execute only the first N actions of each returned chunk,
+        # then refill/replan. The server plans H actions but its n_action_steps
+        # exec setting isn't wired through to this client, so the chunk is
+        # otherwise run in full. None = run the whole chunk (legacy behavior).
+        self._exec_horizon = int(exec_horizon) if exec_horizon else None
         self._window: deque = deque(maxlen=int(context_frames))
         self._queue: deque = deque()
         self._session = str(uuid.uuid4())
@@ -93,6 +98,8 @@ class RemotePolicy(BasePolicy):
             _t0 = time.time()
             out = self._client.infer(req)
             actions = np.asarray(out["action"], dtype=np.float32)
+            if self._exec_horizon is not None:
+                actions = actions[: self._exec_horizon]   # honor exec horizon: replan after N
             for row in actions:
                 self._queue.append(row)
             self._chunk += 1

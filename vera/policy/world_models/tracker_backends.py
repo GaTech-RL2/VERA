@@ -33,7 +33,13 @@ def tracker_return_visualization_from_cfg(cfg: Any) -> bool:
 
 
 def build_motion_tracker(cfg: Any, device: str | torch.device):
-    backend = tracker_backend_from_cfg(cfg)
+    import os as _os
+
+    # VERA_TRACKER_BACKEND is the single source of truth for the motion-tracker
+    # backend — the hosted algo_config ships no tracker section, so the cfg
+    # default is "alltracker" (an uninstalled pip package). Honor the env here,
+    # at the one place the tracker is actually instantiated.
+    backend = _os.environ.get("VERA_TRACKER_BACKEND") or tracker_backend_from_cfg(cfg)
     if backend == "alltracker":
         track_cfg = AllTrackerConfig(
             chunk_size=getattr(cfg, "alltracker_chunk_size", None),

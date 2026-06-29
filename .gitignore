@@ -38,3 +38,12 @@ _sweep_out/
 _sweep_mimicgen.sh
 outputs/
 slurm_logs/
+# scratch / debug scripts (underscore-prefixed, repo root)
+/_*.py
+
+# vendored third-party clones
+third_party/
+
+# downloaded model checkpoints (weights, large)
+vera-ckpts/Wan2.1-T2V-1.3B/
+vera-ckpts/mimicgen-wan-1.3b/

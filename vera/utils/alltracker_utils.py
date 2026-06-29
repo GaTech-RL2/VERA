@@ -6,8 +6,10 @@ import torch
 def draw_pts_gpu(rgbs, trajs, visibs, colormap, rate=1, bkg_opacity=0.5):
     device = rgbs.device
     T, C, H, W = rgbs.shape
-    trajs = trajs.permute(1, 0, 2)  # N,T,2
-    visibs = visibs.permute(1, 0)  # N,T
+    # cotracker may return tracks on a different device than the canvas; align
+    # everything to the canvas device so indexing/arith below stays consistent.
+    trajs = trajs.permute(1, 0, 2).to(device)  # N,T,2
+    visibs = visibs.permute(1, 0).to(device)  # N,T
     N = trajs.shape[0]
     colors = torch.tensor(colormap, dtype=torch.float32, device=device)  # [N,3]
 
@@ -39,7 +41,11 @@ def draw_pts_gpu(rgbs, trajs, visibs, colormap, rate=1, bkg_opacity=0.5):
     dy = torch.arange(-radius, radius + 1, device=device)
     disp_y, disp_x = torch.meshgrid(dy, dx, indexing="ij")  # [D,D]
     for t in range(T):
-        mask = visibs[:, t]  # [N]
+        # cotracker returns float visibility scores; alltracker returns bool.
+        # Cast so it can be used as a boolean index below (trajs[mask, t]).
+        mask = visibs[:, t]
+        if mask.dtype != torch.bool:
+            mask = mask > 0.5
         if mask.sum() == 0:
             continue
         xy = trajs[mask, t] + 0.5  # [N,2]

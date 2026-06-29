@@ -67,7 +67,9 @@ class PushTRunner(BaseRunner):
     # Setup environment
     # -------------------------------------------------------- #
     def setup_env(self) -> None:
-        from gym_pusht.envs.pusht import PushTEnv
+        # velocity-capable PushTEnv (stock gym-pusht==0.1.5 has no control_type/
+        # render_action kwargs and only does position control)
+        from vera.env_runner.env_wrappers.pusht_velocity_env import PushTEnv
 
         def env_fn():
             # raw PushTEnv
@@ -78,9 +80,10 @@ class PushTRunner(BaseRunner):
                 visualization_height=252,
                 observation_width=252,
                 observation_height=252,
-                # control_type="position",
-                # render_action=False,
-                control_type="velocity",
+                # position-command control: the policy emits position-command
+                # deltas (du), the runner integrates them to an absolute pos
+                # target and steps the env's stock PD position controller.
+                control_type="position",
                 render_action=False,
             )
 
@@ -210,8 +213,9 @@ class PushTRunner(BaseRunner):
             # Step the vectorized environment
             # -------------------------------------------------- #
             for j in range(self.cfg.n_repeat):
-                # obs, reward, terminated, truncated, info = env.step(actions_pos)
-                obs, reward, terminated, truncated, info = env.step(actions_vel)
+                # position-command control (stock gym_pusht PD): step the
+                # integrated absolute position target, not a raw velocity.
+                obs, reward, terminated, truncated, info = env.step(actions_pos)
 
             reward = np.asarray(reward, dtype=np.float32)
             terminated = np.asarray(terminated, dtype=bool)

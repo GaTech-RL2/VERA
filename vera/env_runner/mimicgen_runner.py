@@ -34,6 +34,21 @@ try:
 except ImportError:
     mimicgen_create_env = None
 
+# Registering MimicGen's robosuite env subclasses (Stack_D0, etc.) with the
+# robosuite registry only happens when these modules are imported — `import
+# mimicgen` alone does NOT do it. Without this, create_env raises "Environment
+# Stack_D0 not found". Best-effort per module: some (coffee/threading/...) pull
+# in mimicgen.models which isn't shipped in every install — skip those rather
+# than letting one failure unregister everything.
+for _mg_env_mod in (
+    "stack", "pick_place", "coffee", "nut_assembly",
+    "threading", "three_piece_assembly",
+):
+    try:
+        __import__(f"mimicgen.envs.robosuite.{_mg_env_mod}")
+    except Exception:
+        pass
+
 from vera.utils.mimicgen_playback_utils import build_initial_state
 
 

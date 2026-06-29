@@ -130,12 +130,19 @@ def build_policy(
         alltracker_rate=2, alltracker_query_frame=0,
         alltracker_inference_iters=4, alltracker_conf_thr=0.6, alltracker_bkg_opacity=0.0,
     )
-    dynamics_cfg = DynamicsCfg(
-        ckpt=ModelCheckpoint(
-            entity=DYNAMICS_ENTITY, project=DYNAMICS_PROJECT,
-            run_id=dynamics_run_id, option="latest", force_redownload=False,
-        ),
-    )
+    # Local IDM override: point at an HF-downloaded checkpoint dir (model.ckpt +
+    # config.yaml sidecar) to skip the wandb download — the default run lives in
+    # the authors' private wandb entity, unreachable for outside users.
+    _local_idm = os.environ.get("VERA_MIMICGEN_DYNAMICS_CKPT")
+    if _local_idm:
+        dynamics_cfg = DynamicsCfg(ckpt_path=_local_idm)
+    else:
+        dynamics_cfg = DynamicsCfg(
+            ckpt=ModelCheckpoint(
+                entity=DYNAMICS_ENTITY, project=DYNAMICS_PROJECT,
+                run_id=dynamics_run_id, option="latest", force_redownload=False,
+            ),
+        )
     controller_cfg = ControllerCfg(
         lam=0.0, clip_du=10000.0, action_scale=1.0, smoothing=0.0, weight_flow_thresh=0.0,
     )

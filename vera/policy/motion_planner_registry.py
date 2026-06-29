@@ -36,6 +36,8 @@ def _build_motion_track_config(algo_cfg: Any):
     """Shared MotionTrackConfig builder used by both bidirectional and AR paths."""
     from vera.video_model.link.wan_pipeline import MotionTrackConfig
 
+    import os as _os
+
     tracker_cfg = algo_cfg.get("tracker", {}) if hasattr(algo_cfg, "get") else {}
     alltracker_cfg = (
         algo_cfg.get("alltracker", {}) if hasattr(algo_cfg, "get") else {}
@@ -43,8 +45,13 @@ def _build_motion_track_config(algo_cfg: Any):
     cotracker_cfg = (
         algo_cfg.get("cotracker", {}) if hasattr(algo_cfg, "get") else {}
     )
+    # VERA_TRACKER_BACKEND overrides the motion-tracker backend. The hosted
+    # algo_config.yaml ships no `tracker:` section, so without this it always
+    # falls back to "alltracker" (a pip package not installed here) and ignores
+    # the documented cotracker recipe.
+    _backend_override = _os.environ.get("VERA_TRACKER_BACKEND")
     return MotionTrackConfig(
-        backend=str(tracker_cfg.get("backend", "alltracker")),
+        backend=_backend_override or str(tracker_cfg.get("backend", "alltracker")),
         enabled=bool(
             tracker_cfg.get("enabled", alltracker_cfg.get("enabled", True))
         ),
