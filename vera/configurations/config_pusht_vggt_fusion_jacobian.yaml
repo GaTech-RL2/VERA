@@ -65,7 +65,7 @@ algorithm:
     max_validation_frames: 2
 
 hydra:
-  run:
+  run: 
     dir: ${oc.env:VERA_DATA_PREFIX,/path/to/data}/datasets/jacobian/wandb_runs/idm-ablations/${now:%Y-%m-%d}/${now:%H-%M-%S}_${name}
   sweep:
     dir: ${oc.env:VERA_DATA_PREFIX,/path/to/data}/datasets/jacobian/wandb_runs/idm-ablations/multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
